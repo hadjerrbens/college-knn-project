@@ -1,55 +1,82 @@
-# Project 3: k-NN Classification (Private vs Public colleges)
-# Students: <NAME_A> and <NAME_B>
-# File: knn.py
-# Owner: Partner B
-# Role: the k-NN core, written manually (Part B).
-# No sklearn.neighbors or similar ready-made functions allowed.
-
+# Role: the k-NN core,(Part B).
 import numpy as np
 
-
 def euclidean_distance(a, b):
-    """Euclidean distance between two points a and b (1D arrays)."""
-    # TODO
-    pass
+    """Euclidean distance between two points a and b (1D arr)"""
+    d = np.sqrt(np.sum((a-b)**2))
+    return d
 
 
 def compute_distances(point, X_train):
-    """Distance from one point to every row of X_train.
-
-    Returns: 1D array of length len(X_train).
-    Hint: look up NumPy broadcasting to avoid a Python loop.
-    """
-    # TODO
-    pass
+    """Distance from one point to every row of X_train"""
+    dis = []  # the list that will hold the distences
+    for x in X_train:
+        d = euclidean_distance(x,point)
+        dis.append(d)
+    dis = np.array(dis)
+    return dis
 
 
 def get_neighbors(point, X_train, y_train, k):
-    """Return the labels of the k nearest training points.
+    """Return the labels of the k nearest training points"""
+    
+    dis = compute_distances(point,X_train)
+    sort = np.argsort(dis) # sort because we need the index of smallest distances
+    nearIndex = sort[:k] # nearest index
 
-    Hint: np.argsort on the distances.
-    """
-    # TODO
-    pass
+    nearLabel = y_train[nearIndex] # nearestt label
+    return nearLabel
 
 
 def majority_vote(labels):
     """Return the most frequent label.
-
-    TIE RULE: define it here and document it (also in the report).
-    Example idea: the label of the closest neighbor wins.
+       in case of a tie rule ,the closest neighbor is the chosen one
     """
-    # TODO
-    pass
+    # clear message to make the bug easy to find and fix (without this it will return none)
+    if len(labels) == 0:
+        raise ValueError("function received an empty list of labels")
 
+    counter = {} # a dict to count the apearence of each label
+    for each in labels:
+        if each in counter:
+            counter[each]+=1
+        else:
+            counter[each]=1
+    maxy= max(counter.values()) # highest number of votes
+
+    for each in labels: # nearest first, fro the tie rule
+        if counter[each] == maxy:
+            return each            
+
+    
 
 def predict_one(point, X_train, y_train, k):
     """Predict the class of a single point."""
-    # TODO
-    pass
+   # it follows the path find closest nighbors -> choose the repeated appearnce 
+    return majority_vote(get_neighbors(point,X_train,y_train,k))
+
 
 
 def predict(X_test, X_train, y_train, k):
     """Predict the class of every test point. Returns a 1D array."""
-    # TODO
-    pass
+    predictions = []
+    for each in X_test:
+        p = predict_one(each,X_train,y_train,k)
+        predictions.append(p)
+        
+    return  np.array(predictions)
+
+
+class KNNClassifier:
+
+    def __init__(self, k):
+        self.k = k
+        self.X_train = None
+        self.y_train = None
+
+    def fit(self, X_train, y_train):
+        self.X_train = X_train
+        self.y_train = y_train
+
+    def predict(self, X_test):
+        return predict(X_test, self.X_train, self.y_train, self.k)
