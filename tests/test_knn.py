@@ -1,21 +1,15 @@
-# Project 3: k-NN Classification
-# Students: <NAME_A> and <NAME_B>
-# File: test_knn.py
 # Small hand-made checks for each function. Run from the project root:
-#       python tests/test_knn.py
-
 import os
 import sys
 
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from src.knn import *
+from src.evaluation import *
+from src.data_preprocessing import *
 
-from knn import *
-from evaluation import *
-from data_preprocessing import *
-
-# Example from the project PDF (hours studied, hours slept).
+# Example from the project PDF (hours studied, hours slept)
 # New student = (5, 7). Students A..E:
 X_example = np.array([
     [2, 6],  # A  Fail
@@ -29,13 +23,26 @@ new_point = np.array([5, 7])
 
 
 def test_euclidean_distance():
-    # TODO: distance between (5,7) and C (7,5) should be about 2.83
-    pass
+  dis = euclidean_distance()
+  expect = np.sqrt(8)
+  #check condition if it fails it raise asserError
+  #0.01 to respect maximum difference we allow between them
+  assert abs(dis - expect) < 0.01
+
 
 
 def test_predictions_example():
-    # TODO: expected from the PDF: k=1 -> Pass, k=3 -> Pass, k=5 -> Fail
-    pass
+    # k = 1 , should predict pass
+    prediction1 = predict_one(new_point, X_example, y_example, 1)
+    # k = 3 , also should predict pass
+    prediction3 = predict_one(new_point, X_example, y_example, 3)
+    # k = 5 , this one should show fail
+    prediction5 = predict_one(new_point, X_example, y_example, 5)
+
+    assert prediction1 == 1 
+    assert prediction3 == 1
+    assert prediction5 == 0
+
 
 
 def test_accuracy_and_confusion_matrix():
@@ -53,4 +60,4 @@ if __name__ == "__main__":
     test_predictions_example()
     test_accuracy_and_confusion_matrix()
     test_scaling_uses_train_only()
-    print("All tests ran.")
+    print("All tests ran.everything work fine!!")
