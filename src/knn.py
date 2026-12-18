@@ -11,10 +11,10 @@ def compute_distances(point, X_train):
     """Distance from one point to every row of X_train"""
     dis = []  # the list that will hold the distences
     for x in X_train:
-        d = euclidean_distance(x,point)
-        dis.append(d)
-    dis = np.array(dis)
-    return dis
+        d = euclidean_distance(x,point) # calculate the euclidean dis
+        dis.append(d) # add it to dis list
+    dist = np.array(dis) 
+    return dist
 
 
 def get_neighbors(point, X_train, y_train, k):
@@ -60,13 +60,16 @@ def predict_one(point, X_train, y_train, k):
 def predict(X_test, X_train, y_train, k):
     """Predict the class of every test point. Returns a 1D array."""
     predictions = []
-    for each in X_test:
-        p = predict_one(each,X_train,y_train,k)
-        predictions.append(p)
+    for each in X_test: #loop thro the given array
+        p = predict_one(each,X_train,y_train,k) # store every one predict
+        predictions.append(p) # add it to the list
         
-    return  np.array(predictions)
+    return  np.array(predictions) # return a 1D array
 
 
+# Extra class : just a wrapper with fit/predict that reuses our predict()
+#a small wrapper class that stores k and the training data,
+#so we can call fit then predict like sklearn
 class KNNClassifier:
 
     def __init__(self, k):
