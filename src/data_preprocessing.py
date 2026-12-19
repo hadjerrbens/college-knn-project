@@ -37,7 +37,7 @@ def build_numeric_dataframe(df):
     y=df['Private']
     df_features=df.drop(columns=['Private'])
     
-    return df_features, y
+    return df_features, y  #returns the features and the target variablle as objects
 
 
 def train_test_split_manual(X, y, test_size, seed):
@@ -47,10 +47,10 @@ def train_test_split_manual(X, y, test_size, seed):
     test_index=index[:n_test]
     train_index=index[n_test:]
 
-    X_train=X.iloc[train_index]
-    X_test=X.iloc[test_index]
-    y_train=y.iloc[train_index]
-    y_test=y.iloc[test_index]
+    X_train=X[train_index]
+    X_test=X[test_index]
+    y_train=y[train_index]
+    y_test=y[test_index]
 
     return X_train, X_test, y_train, y_test
 
@@ -58,8 +58,8 @@ def train_test_split_manual(X, y, test_size, seed):
 def min_max_scale(X_train, X_test):
     #minmax scale both sets using the min and max of the training set
       
-      X_train_min=X_train.min()
-      X_train_max=X_train.max()
+      X_train_min=X_train.min(axis=0) #min of each column
+      X_train_max=X_train.max(axis=0) #max of each column
       
       X_range=X_train_max-X_train_min
       zero_range=(X_range == 0)

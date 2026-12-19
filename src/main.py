@@ -1,11 +1,7 @@
-# Project 3: k-NN Classification (Private vs Public colleges)
-# Students: <NAME_A> and <NAME_B>
-# File: main.py
-# Role: runs the complete workflow. Run from the project root:
-#       python src/main.py
+#runs the complete workflow. Run from the project root:
+  
 
 import os
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -14,30 +10,86 @@ from data_preprocessing import *
 from knn import *
 from evaluation import *
 
-SEED = 42  # fixed seed: mention it in the report
+SEED = 42  #fixed seed
 DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "Dataset", "College_Data.csv")
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), "..", "results")
 
 
 def main():
-    # ---------- Part A: prepare the data ----------
-    # TODO 1. load and explore (first 10 rows, describe, private/public counts)
-    # TODO 2. build numeric dataframe (drop Name, Private -> 1/0)
-    # TODO 3. manual 80/20 split with seed
-    # TODO 4. min-max scaling (train min/max only), convert to NumPy
+    #part A:prepare the data
+    df=load_data(DATA_PATH)
+    explore_data(df)
+    x,y=build_numeric_dataframe(df)
+    
+    x=x.to_numpy()
+    y=y.to_numpy()
+    
+    x_train, x_test, y_train, y_test = train_test_split_manual(x, y, test_size=0.2, seed=SEED)
+    x_train_scl, x_test_scl = min_max_scale(x_train, x_test)
+    
+  
+    
+    #part C: k-NN with k=5
+    # accuracy, confusion matrix, precision and recall (class 1)
+    y_pred = predict(x_test_scl, x_train_scl, y_train, k=5)
+    acc = accuracy(y_test, y_pred)
+    print(f"Accuracy on test set with k = 5: {acc}")
+    
+    confusion = confusion_matrix(y_test, y_pred)
+    print(f"Confusion Matrix:\n{confusion}")
+    precision, recall = precision_recall(confusion)
+    print(f"Precision: {precision:.2f}, Recall: {recall:.2f}")
+    
+    # first 10 test colleges: predicted vs true
+    for i in range(10):
+      print(f"College {i}: Predicted: {y_pred[i]}, True: {y_test[i]}")
+      
+    #baseline (majority class) and comparison
+    base = majority_baseline(y_train, y_test)
+    print(f"Baseline accuracy (majority class): {base:.2f}")
+    # compare with k-NN accuracy
+    c = (acc - base)*100
+    print(f"Improvement over baseline: {c:.2f}%")
 
-    # ---------- Part C: k-NN with k = 5 ----------
-    # TODO accuracy, confusion matrix, precision and recall (class 1)
-    # TODO first 10 test colleges: predicted vs true
-    # TODO baseline (majority class) and comparison
 
-    # ---------- Part D: choose k on validation data ----------
-    # TODO split X_train again 80/20 (train / validation)
-    # TODO evaluate_k_values for k = 1, 3, 5, ..., 21
-    # TODO plot validation accuracy vs k -> results/accuracy_vs_k.png
-    # TODO retrain with best k on the full X_train, final test evaluation
-    pass
 
+
+    #part D:choose k on validation data
+    X_tr, X_val, y_tr, y_val = train_test_split_manual( x_train, y_train, test_size=0.2, seed=SEED)
+    X_tr_scl, X_val_scl = min_max_scale(X_tr, X_val)    
+    
+    k_values=np.arange(1,22,2) #ood n frm 1 to 21 
+    val_acc=evaluate_k_values(X_tr_scl, y_tr, X_val_scl, y_val, k_values)
+    table = pd.DataFrame({"k": k_values, "accuracy": val_acc})
+    print(table)
+    
+    best_idx=np.argmax(val_acc) #index of the best k
+    best_k=k_values[best_idx]
+    print(f"best k on validation set:{best_k} with accuracy:{val_acc[best_idx]:.2f}")
+    
+    ##plot the validation accuracy vs k and save the plot
+    os.makedirs(RESULTS_DIR, exist_ok=True) ##create results dir if it doesn't exist
+    plt.plot(k_values, val_acc, marker='o')
+    plt.title('validation accuracy vs k')
+    plt.xlabel('k')
+    plt.ylabel('validation accuracy')
+    plt.xticks(k_values)
+    plt.grid()
+    plt.savefig(os.path.join(RESULTS_DIR, 'accuracy_vs_k.png'))
+    plt.show()
+    plt.close()
+    
+    y_pred_fin=predict(x_test_scl, x_train_scl, y_train, best_k)
+    #evaluate the final model on the test set with the best k
+    acc_fin=accuracy(y_test, y_pred_fin)
+    cm_fin=confusion_matrix(y_test, y_pred_fin)
+    precision_fin, recall_fin=precision_recall(cm_fin)
+    print(f"Final accuracy on test set with best k={best_k}: {acc_fin:.2f}")
+    print(f"Final precision on test set with best k={best_k}: {precision_fin:.2f}")
+    print(f"Final recall on test set with best k={best_k}: {recall_fin:.2f}")
+    print(f"Final confusion matrix on test set with best k={best_k}:\n{cm_fin}")
+    
+    
 
 if __name__ == "__main__":
     main()
