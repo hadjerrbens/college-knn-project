@@ -15,18 +15,9 @@ college-knn-project/
 ├── results/                     accuracy_vs_k.png, confusion_matrix.png
 ├── requirements.txt
 └── README.md
-```
 
 ## Run
-
-```
 pip install -r requirements.txt
-python tests/test_knn.py
 python src/main.py
-```
 
-## Rules
-- No sklearn.neighbors, train_test_split, MinMaxScaler, accuracy_score.
-- Fixed random seed (see `SEED` in `src/main.py`).
-- Tie rule: <describe it here once chosen>
-- Best k: <fill in after Part D>
+
