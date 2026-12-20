@@ -6,7 +6,7 @@ import pandas as pd
 
 
 def load_data(path):
-    """Load the CSV file into a DataFrame"""
+    #load the CSV file into a dataframe
     try:
         df = pd.read_csv(path)
         return df
@@ -15,7 +15,7 @@ def load_data(path):
        
 
 def explore_data(df):
-    """Print basic info about the DataFrame."""
+    #print basic info about the dataframe
     print("first 10 rows of the dataset:")
     print(df.head(10))
     print("\nshape of the dataset:")
@@ -31,7 +31,7 @@ def explore_data(df):
  
 
 def build_numeric_dataframe(df):
-    """Drop name column and encode private as 1/0"""
+    #drop name column and encode private as 1/0
     df=df.drop(columns=['Name'])   #drop returns a new dataframe doesn't modify the original one
     df['Private']=df['Private'].map({'Yes':1,'No':0})
     y=df['Private']
@@ -41,7 +41,7 @@ def build_numeric_dataframe(df):
 
 
 def train_test_split_manual(X, y, test_size, seed):
-    """shuffle rows with a fixed seed, then split into train and test"""
+    #shuffle rows with a fixed seed, then split into train and test sets
     index=np.random.default_rng(seed).permutation(len(X)) #creates a random permutation of the indices of the dataset
     n_test=int(len(X)*test_size)
     test_index=index[:n_test]
@@ -57,6 +57,7 @@ def train_test_split_manual(X, y, test_size, seed):
 
 def min_max_scale(X_train, X_test):
     #minmax scale both sets using the min and max of the training set
+    #zero range columns are replaced with 1 to avoid division by zero
       
       X_train_min=X_train.min(axis=0) #min of each column
       X_train_max=X_train.max(axis=0) #max of each column

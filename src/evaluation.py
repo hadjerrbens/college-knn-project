@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from knn import predict
 
-# from knn import predict   # uncomment when you need it
+from knn import predict 
 
 
 def accuracy(y_true, y_pred):

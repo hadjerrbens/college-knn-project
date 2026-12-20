@@ -1,20 +1,18 @@
 # College k-NN Project
 
-k-NN classifier written from scratch to predict whether a college is private or public (College_Data.csv).
-Advanced Programming, Project 3. Students: <NAME_A> and <NAME_B>.
+k-NN classifier written from scratch to predict whether a college is private or public (college_Data.csv)
+PA -- Bensaid hadjer & Dellali fatima
 
 ## Structure
 
-```
 college-knn-project/
-├── Dataset/College_Data.csv     <- put the dataset here
+├── Dataset/College_Data.csv     <- our working dataset
 ├── src/
-│   ├── data_preprocessing.py    Loading, encoding, splitting, scaling   (Partner A)
-│   ├── knn.py                   Manual k-NN functions                   (Partner B)
-│   ├── evaluation.py            Accuracy, confusion matrix, validation  (Partner A)
-│   └── main.py                  Runs the complete workflow
-├── tests/test_knn.py            Small examples to check each function
-├── results/                     accuracy_vs_k.png, confusion_matrix.png, report.pdf
+│   ├── data_preprocessing.py    loading, encoding, splitting, scaling   
+│   ├── knn.py                   manual kNN functions                  
+│   ├── evaluation.py            Accuracy, confusion matrix, validation 
+│   └── main.py                  runs the complete workflow
+├── results/                     accuracy_vs_k.png, confusion_matrix.png
 ├── requirements.txt
 └── README.md
 ```
